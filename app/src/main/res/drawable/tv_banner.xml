@@ -1,0 +1,41 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <!-- Deep obsidian TV banner background -->
+    <path
+        android:fillColor="#0A0E14"
+        android:pathData="M0,0h320v180h-320z" />
+    <!-- Subtle accent bar on left -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M0,0h8v180h-8z" />
+    <!-- Grid / chip motif -->
+    <path
+        android:fillColor="#121C2B"
+        android:pathData="M24,36h108v108h-108z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="3"
+        android:pathData="M42,54h72v72h-72z" />
+    <!-- Pulse waveform inside chip -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#34D399"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M48,90 L62,90 L70,70 L80,112 L90,78 L98,90 L108,90" />
+    <!-- Geometric accent bars representing telemetry -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M156,56h128v16h-128z" />
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M156,84h92v12h-92z" />
+    <path
+        android:fillColor="#A78BFA"
+        android:pathData="M156,108h68v12h-68z" />
+</vector>
