@@ -1,6 +1,7 @@
 package com.tvpulse.sysmon.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +53,9 @@ import com.tvpulse.sysmon.ui.screens.DeviceNetScreen
 import com.tvpulse.sysmon.ui.screens.DisplayDolbyScreen
 import com.tvpulse.sysmon.ui.screens.OverviewScreen
 import com.tvpulse.sysmon.ui.screens.RamStorageScreen
+import com.tvpulse.sysmon.ui.screens.SpeedTestScreen
+import com.tvpulse.sysmon.ui.screens.KeyRemapperScreen
+import com.tvpulse.sysmon.ui.screens.CastRemoteScreen
 import com.tvpulse.sysmon.ui.theme.TVColors
 
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -64,7 +68,9 @@ fun TVPulseApp(
     onRefreshNow: () -> Unit,
     onSelectAppFilter: (AppFilter) -> Unit,
     onSelectAppSort: (AppSort) -> Unit,
-    onRefreshApps: () -> Unit
+    onRefreshApps: () -> Unit,
+    onStartSpeedTest: () -> Unit,
+    onCancelSpeedTest: () -> Unit
 ) {
     BackHandler(enabled = state.selectedSection != NavSection.OVERVIEW) {
         onSelectSection(NavSection.OVERVIEW)
@@ -162,7 +168,8 @@ fun TVPulseApp(
             Spacer(modifier = Modifier.height(18.dp))
 
             Box(modifier = Modifier.weight(1f)) {
-                when (state.selectedSection) {
+                Crossfade(targetState = state.selectedSection, label = "TVPulseSection") { section ->
+                when (section) {
                     NavSection.OVERVIEW -> OverviewScreen(
                         state = state,
                         onNavigate = onSelectSection
@@ -185,6 +192,14 @@ fun TVPulseApp(
                     NavSection.DEVICE_NET -> DeviceNetScreen(
                         state = state.deviceAndNetwork
                     )
+                    NavSection.SPEED_TEST -> SpeedTestScreen(
+                        state = state.speedTest,
+                        onStart = onStartSpeedTest,
+                        onCancel = onCancelSpeedTest
+                    )
+                    NavSection.KEY_REMAPPER -> KeyRemapperScreen()
+                    NavSection.CAST_REMOTE -> CastRemoteScreen(state.deviceAndNetwork)
+                }
                 }
             }
         }
@@ -266,5 +281,8 @@ private fun sectionIcon(section: NavSection): ImageVector {
         NavSection.DISPLAY_DOLBY -> Icons.Default.Tv
         NavSection.APPS -> Icons.Default.Apps
         NavSection.DEVICE_NET -> Icons.Default.DevicesOther
+        NavSection.SPEED_TEST -> Icons.Default.Speed
+        NavSection.KEY_REMAPPER -> Icons.Default.Tv
+        NavSection.CAST_REMOTE -> Icons.Default.DevicesOther
     }
 }

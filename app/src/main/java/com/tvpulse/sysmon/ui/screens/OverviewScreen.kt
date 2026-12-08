@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -39,6 +40,10 @@ import com.tvpulse.sysmon.ui.components.MetricBar
 import com.tvpulse.sysmon.ui.components.SparklineChart
 import com.tvpulse.sysmon.ui.components.StatusBadge
 import com.tvpulse.sysmon.ui.components.TvFocusCard
+import com.tvpulse.sysmon.ui.components.TvActionButton
+import android.content.Intent
+import android.provider.Settings
+import com.tvpulse.sysmon.BlackoutActivity
 import com.tvpulse.sysmon.ui.components.healthBackgroundColor
 import com.tvpulse.sysmon.ui.components.healthForegroundColor
 import com.tvpulse.sysmon.ui.theme.TVColors
@@ -49,6 +54,7 @@ fun OverviewScreen(
     state: TVPulseUiState,
     onNavigate: (NavSection) -> Unit
 ) {
+    val context = LocalContext.current
     val health = state.health
     val cpu = state.cpuAndThermal
     val mem = state.memoryAndStorage
@@ -138,6 +144,27 @@ fun OverviewScreen(
                             }
                         }
                     }
+                }
+            }
+        }
+
+        item(key = "quick_controls") {
+            TvFocusCard(contentPadding = 14.dp) {
+                CardHeader("Quick Controls", "Common TVPulse actions")
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TvActionButton("Speed Test", onClick = { onNavigate(NavSection.SPEED_TEST) })
+                    TvActionButton("Black Screen / Audio", onClick = {
+                        try { context.startActivity(Intent(context, BlackoutActivity::class.java)) } catch (_: Exception) { }
+                    })
+                    TvActionButton("Screensaver", onClick = {
+                        val dream = Intent(Settings.ACTION_DREAM_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        try {
+                            if (dream.resolveActivity(context.packageManager) != null) context.startActivity(dream)
+                            else context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        } catch (_: Exception) { }
+                    })
+                    TvActionButton("Phone Remote Status", onClick = { onNavigate(NavSection.CAST_REMOTE) })
                 }
             }
         }

@@ -9,12 +9,14 @@ import com.tvpulse.sysmon.model.AppSort
 import com.tvpulse.sysmon.model.NavSection
 import com.tvpulse.sysmon.model.PollingInterval
 import com.tvpulse.sysmon.model.TVPulseUiState
+import com.tvpulse.sysmon.model.SpeedTestState
 import com.tvpulse.sysmon.telemetry.AppStorageCollector
 import com.tvpulse.sysmon.telemetry.CpuAndThermalCollector
 import com.tvpulse.sysmon.telemetry.DeviceAndNetworkCollector
 import com.tvpulse.sysmon.telemetry.DisplayAndDolbyCollector
 import com.tvpulse.sysmon.telemetry.MemoryAndStorageCollector
 import com.tvpulse.sysmon.telemetry.SystemHealthEvaluator
+import com.tvpulse.sysmon.telemetry.SpeedTestCollector
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -35,6 +37,7 @@ class TVPulseViewModel(application: Application) : AndroidViewModel(application)
     private val displayCollector = DisplayAndDolbyCollector(application)
     private val deviceNetCollector = DeviceAndNetworkCollector(application)
     private val appStorageCollector = AppStorageCollector(application)
+    private val speedTestCollector = SpeedTestCollector()
 
     private val _uiState = MutableStateFlow(TVPulseUiState())
     val uiState: StateFlow<TVPulseUiState> = _uiState.asStateFlow()
@@ -46,6 +49,7 @@ class TVPulseViewModel(application: Application) : AndroidViewModel(application)
 
     private var pollingJob: Job? = null
     private var appScanJob: Job? = null
+    private var speedTestJob: Job? = null
 
     init {
         observeAmbientLight()
@@ -182,6 +186,26 @@ class TVPulseViewModel(application: Application) : AndroidViewModel(application)
                 )
             )
         }
+    }
+
+    fun startSpeedTest() {
+        if (_uiState.value.speedTest.running) return
+        speedTestJob?.cancel()
+        speedTestJob = viewModelScope.launch {
+            _uiState.update { it.copy(speedTest = SpeedTestState(running = true, phase = "Checking latency…")) }
+            val result = withContext(Dispatchers.IO) {
+                speedTestCollector.run { progress ->
+                    _uiState.update { it.copy(speedTest = progress) }
+                }
+            }
+            _uiState.update { it.copy(speedTest = result) }
+        }
+    }
+
+    fun cancelSpeedTest() {
+        speedTestJob?.cancel()
+        speedTestJob = null
+        _uiState.update { it.copy(speedTest = SpeedTestState(phase = "Cancelled")) }
     }
 
     private data class Quadruple<A, B, C, D>(

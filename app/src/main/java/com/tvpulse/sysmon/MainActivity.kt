@@ -27,7 +27,9 @@ class MainActivity : ComponentActivity() {
                     onRefreshNow = viewModel::refreshNow,
                     onSelectAppFilter = viewModel::setAppFilter,
                     onSelectAppSort = viewModel::setAppSort,
-                    onRefreshApps = viewModel::refreshAppStorage
+                    onRefreshApps = viewModel::refreshAppStorage,
+                    onStartSpeedTest = viewModel::startSpeedTest,
+                    onCancelSpeedTest = viewModel::cancelSpeedTest
                 )
             }
         }

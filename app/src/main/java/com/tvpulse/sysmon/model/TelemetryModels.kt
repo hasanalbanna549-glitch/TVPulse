@@ -8,7 +8,10 @@ enum class NavSection(val title: String, val shortTitle: String) {
     RAM_STORAGE("RAM & Storage", "Memory"),
     DISPLAY_DOLBY("Display & Dolby", "Display"),
     APPS("Per-App Storage", "Apps"),
-    DEVICE_NET("Device & Network", "Device")
+    DEVICE_NET("Device & Network", "Device"),
+    SPEED_TEST("Network Speed Test", "Speed Test"),
+    KEY_REMAPPER("Key Remapper", "Remapper"),
+    CAST_REMOTE("Cast & Remote", "Cast & Remote")
 }
 
 enum class PollingInterval(val millis: Long, val label: String) {
@@ -263,5 +266,17 @@ data class TVPulseUiState(
     val displayAndDolby: DisplayAndDolbyState = DisplayAndDolbyState(),
     val deviceAndNetwork: DeviceAndNetworkState = DeviceAndNetworkState(),
     val appStorage: AppStorageState = AppStorageState(),
-    val health: SystemHealthState = SystemHealthState()
+    val health: SystemHealthState = SystemHealthState(),
+    val speedTest: SpeedTestState = SpeedTestState()
+)
+
+@Immutable
+data class SpeedTestState(
+    val running: Boolean = false,
+    val phase: String = "Ready",
+    val latencyMs: Long? = null,
+    val jitterMs: Long? = null,
+    val downloadMbps: Double? = null,
+    val uploadMbps: Double? = null,
+    val error: String? = null
 )
